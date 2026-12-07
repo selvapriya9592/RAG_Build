@@ -184,7 +184,7 @@ if __name__ == "__main__":
     #     print(f"Page {page_num + 1}:\n{page_text}\n")
     collections = ingest_to_db(text_pages_dict)"""
     
-    '''delete_collection()'''
+    delete_collection()
     pdfpath = "/mnt/d/TNPSC_FINAL/National Leaders.pdf"
     overlap = 200  # Number of overlapping characters between chunks
     chunk_size = 1000  # Size of each chunk
@@ -192,8 +192,8 @@ if __name__ == "__main__":
     for page_num, page_text in text_pages_dict.items():
         print(f"Page {page_num}:\n{page_text}\n")
     
-    '''ingest_chunked_text_to_db(text_pages_dict, chunk_size=chunk_size, overlap=overlap)
-    query = ["Who was India's first prime minister?", "Who was the first president of India?"]
+    ingest_chunked_text_to_db(text_pages_dict, chunk_size=chunk_size, overlap=overlap)
+    query = ["Who was India's first prime minister?", "Who was the first president of India?","Tell about sardar vallabhai patel","Tell about mahatma gandhi"]
     max_distance = 1.0  # Example only; tune this for your collection and metric
     for i,q in enumerate(query):
         results = query_db(q)
@@ -223,4 +223,4 @@ if __name__ == "__main__":
         else:
             for document, metadata, distance in matches:
                 print(f"Page {metadata['pgno']} (distance: {distance:.4f})")
-                print(document)'''
+                print(document)

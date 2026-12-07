@@ -42,3 +42,7 @@ qwen2.5:1.5b --> use 1.5GB of RAM (works in both language)
 # To run the model in interactive mode
 ollama run qwen2.5:3b
     The Ollama API is now available at 127.0.0.1:11434# RAG_Build
+
+# Install pypdf, chromadb
+Used chromadb for embedding. 
+TODO: Integrate for generation
