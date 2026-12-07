@@ -1,0 +1,3 @@
+__pycache__/
+*.py[cod]
+02_overlap_text/chroma_db/
