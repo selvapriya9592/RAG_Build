@@ -8,6 +8,7 @@ import re
 sys.modules["sqlite3"] = pysqlite3 
 
 import chromadb
+import ollama
 
 def extract_text_from_pdf(pdf_path):
     """
@@ -112,14 +113,12 @@ def clean_page_text(text):
     return "\n".join(cleaned_lines)
 
 
-def ingest_chunked_text_to_db(text_pages_dict, chunk_size=1000, overlap=200):
+def ingest_chunked_text_to_db(text_pages_dict):
     """
     Ingests the extracted text into a database after chunking it.
 
     Args:
         text_pages_dict (dict): A dictionary containing page numbers as keys and extracted text as values.
-        chunk_size (int): The size of each chunk.
-        overlap (int): The number of overlapping characters between chunks.
     """
     # Implement your database ingestion logic here
     chromadb_client = chromadb.PersistentClient(path="./chroma_db")
@@ -175,30 +174,43 @@ def query_db(query):
         n_results=3  # Number of results to retrieve
     )
     return results
+
+def generate_prompt(query, context):
+    """
+    Generates a prompt for the language model based on the query and context.
+
+    Args:
+        query (str): The query string.
+        context (str): The context retrieved from the database.
+
+    Returns:
+        str: The generated prompt.
+    """
     
+    response = ollama.chat(model="qwen2.5:1.5b", 
+                            messages=[{'role': 'system', 'content': "Answer using only the provided context. "
+                    "If the answer is not present, clearly say you do not know.\n\n"
+                    f"Context:\n{context}"},
+                    {"role": "user", "content": q}])
+    print(f"Response: {response['message']['content']}")
+
 if __name__ == "__main__":
 
-    """ pdfpath = "/mnt/d/TNPSC_FINAL/National Leaders.pdf"
-    text_pages_dict = extract_text_from_pdf(pdfpath)
-    #for page_num, page_text in text_pages_dict.items():
-    #     print(f"Page {page_num + 1}:\n{page_text}\n")
-    collections = ingest_to_db(text_pages_dict)"""
-    
     delete_collection()
     pdfpath = "/mnt/d/TNPSC_FINAL/National Leaders.pdf"
     overlap = 200  # Number of overlapping characters between chunks
     chunk_size = 1000  # Size of each chunk
     text_pages_dict = extract_text_from_pdf(pdfpath)
-    for page_num, page_text in text_pages_dict.items():
-        print(f"Page {page_num}:\n{page_text}\n")
+    '''for page_num, page_text in text_pages_dict.items():
+        print(f"Page {page_num}:\n{page_text}\n")'''
     
-    ingest_chunked_text_to_db(text_pages_dict, chunk_size=chunk_size, overlap=overlap)
+    ingest_chunked_text_to_db(text_pages_dict)
     query = ["Who was India's first prime minister?", "Who was the first president of India?","Tell about sardar vallabhai patel","Tell about mahatma gandhi"]
+    
+    # ====== Querying the database =====
     max_distance = 1.0  # Example only; tune this for your collection and metric
     for i,q in enumerate(query):
         results = query_db(q)
-
-        
         matches = []
         # Chroma’s results are nested by query, so the code reads the first query’s results using [0]
         print(f"====== \nQuery {i+1}: {q} ========")
@@ -221,6 +233,11 @@ if __name__ == "__main__":
             else:
                 print("No passages were returned by ChromaDB.")
         else:
-            for document, metadata, distance in matches:
+            '''for document, metadata, distance in matches:
                 print(f"Page {metadata['pgno']} (distance: {distance:.4f})")
-                print(document)
+                print(document)'''
+            context = "\n\n".join(document for document, _, _ in matches)
+
+            generate_prompt(q, context)
+
+
